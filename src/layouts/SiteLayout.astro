@@ -9,6 +9,12 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
 const siteName = 'Matrox Resources Limited';
 const pageTitle = `${title} | ${siteName}`;
 const canonical = Astro.site && !noindex ? new URL(current, Astro.site) : undefined;
+const siteSchema = current === '/' && canonical ? {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteName,
+  url: canonical.href,
+} : undefined;
 const socialTitle = overview ? siteName : pageTitle;
 const socialDescription = overview ? 'Water and sanitation consultancy in Zambia. We help utilities, public institutions and development partners assess services and plan improvements.' : description;
 const socialImage = canonical && new URL('/images/matrox-share.jpg', canonical);
@@ -41,8 +47,9 @@ const socialImageAlt = 'Water infrastructure pipes at a project site, framed by 
       <meta name="twitter:image" content={socialImage} />
       <meta name="twitter:image:alt" content={socialImageAlt} />
     </>}
-    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48" />
-    <link rel="icon" href="/favicon.png?v=solid" type="image/png" sizes="96x96" />
+    {siteSchema && <script type="application/ld+json" is:inline set:html={JSON.stringify(siteSchema).replace(/</g, '\\u003c')} />}
+    <link rel="icon" type="image/png" sizes="144x144" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
   </head>
   <body class:list={{ overview }}>
     <a class="skip" href="#main">Skip to content</a>
